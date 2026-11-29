@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { segments } from '../lib/geometry';
-import type { Car, Track } from '../../../shared/race';
-defineProps<{ track:Track; car:Car; ghost:Car|null; next:number }>();
+import type { Car, Point, Track } from '../../../shared/race';
+defineProps<{ track:Track; car:Car; ghost:Car|null; next:number; hazards?:{a:Point;b:Point}[] }>();
 const pose=(car:Car)=>'translate('+car.x+' '+car.y+') rotate('+car.angle*180/Math.PI+')';
 </script>
 <template>
@@ -11,6 +11,7 @@ const pose=(car:Car)=>'translate('+car.x+' '+car.y+') rotate('+car.angle*180/Mat
  <line v-for="{a,b,i} in segments(track)" :key="'side'+i" :x1="a.x" :y1="a.y" :x2="b.x" :y2="b.y" stroke="#0a282c" :stroke-width="track.width*2+10" stroke-linecap="round"/>
  <line v-for="{a,b,i} in segments(track)" :key="'road'+i" :x1="a.x" :y1="a.y" :x2="b.x" :y2="b.y" :stroke="track.gravel.includes(i)?'#8b7565':'#465658'" :stroke-width="track.width*2" stroke-linecap="round"/>
  <line v-for="{a,b,i} in segments(track)" :key="'center'+i" :x1="a.x" :y1="a.y" :x2="b.x" :y2="b.y" stroke="#a8b6a3" stroke-width="1" stroke-dasharray="6 8" opacity=".7"/>
+ <line v-for="(h,hi) in hazards??[]" :key="'hazard'+hi" :x1="h.a.x" :y1="h.a.y" :x2="h.b.x" :y2="h.b.y" stroke="#ff704f" stroke-width="12" stroke-linecap="round" opacity=".4" data-testid="hazard"/>
  <circle v-for="(p,i) in track.marks" :key="i" :cx="p.x" :cy="p.y" :r="i===next?13:5" :fill="i===next?'#fdce7e':'#9eada6'" :data-next="i===next"/>
  <g v-if="ghost" :transform="pose(ghost)" opacity=".55" data-testid="ghost-car"><rect x="-12" y="-7" width="24" height="14" rx="3" fill="#c3ffe8"/></g>
  <g :transform="pose(car)" data-testid="race-car"><rect x="-12" y="-7" width="24" height="14" rx="3" fill="#ff704f"/><path d="M4-5h5v10H4z" fill="#f5efd7"/><path d="M-8-7h4V7h-4z" fill="#734321"/></g>

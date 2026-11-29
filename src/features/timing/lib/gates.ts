@@ -1,6 +1,16 @@
 import { Vector } from 'matter-js';
 import type { Point,Track } from '../../../shared/race';
 
+export function gateSegment(track:Track,target:number) {
+ const gate=track.marks[target];
+ const origin=track.marks[(target+track.marks.length-1)%track.marks.length];
+ const direction=Vector.normalise(Vector.sub(gate,origin));
+ const perp={x:-direction.y,y:direction.x};
+ return {gate,direction,perp,
+  a:{x:gate.x-perp.x*track.width,y:gate.y-perp.y*track.width},
+  b:{x:gate.x+perp.x*track.width,y:gate.y+perp.y*track.width}};
+}
+
 export function hitGate(before:Point,after:Point,track:Track,target:number) {
  const gate=track.marks[target];
  const origin=track.marks[(target+track.marks.length-1)%track.marks.length];

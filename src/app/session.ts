@@ -10,10 +10,12 @@ export function useRace() {
  const index=ref(0),track=computed(()=>tracks[index.value]),controls=useControls();
  const car=shallowRef(spawn(track.value)),next=ref(1),elapsed=ref(0),racing=ref(false),status=ref('');
  const best=shallowRef<Run|null>(readBest(track.value.id)),shown=ref(true);
+ const lastRun=shallowRef<Run|null>(null);
  const surface=computed(()=>surfaceAt(track.value,car.value));
  const ghost=computed(()=>shown.value&&elapsed.value>0?ghostAt(best.value,elapsed.value):null);
  let samples:Sample[]=[], request=0, last=0;
  function reset(i=index.value) {
+  if(i!==index.value)lastRun.value=null;
   index.value=i;car.value=spawn(track.value);next.value=1;elapsed.value=0;racing.value=false;
   status.value='';samples=[];controls.reset();best.value=readBest(track.value.id);
  }
@@ -28,6 +30,7 @@ export function useRace() {
    if(hitGate(before,car.value,track.value,next.value)) {
     if(next.value===0) {
      const run={time:elapsed.value,samples:[...samples,{...car.value,time:elapsed.value}]};
+     lastRun.value=run;
      status.value='完赛';
      if(!best.value||run.time<best.value.time) {
       best.value=run;status.value=storeBest(track.value.id,run)?'新的个人最佳':'个人最佳未能保存';
@@ -41,5 +44,5 @@ export function useRace() {
  }
  onMounted(()=>{request=requestAnimationFrame(tick);});
  onUnmounted(()=>cancelAnimationFrame(request));
- return {index,track,controls,car,next,elapsed,racing,status,best,shown,surface,ghost,start,reset};
+ return {index,track,controls,car,next,elapsed,racing,status,best,lastRun,shown,surface,ghost,start,reset};
 }

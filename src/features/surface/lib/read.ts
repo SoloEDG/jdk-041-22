@@ -1,5 +1,5 @@
 import type { Point, Surface, Track } from '../../../shared/race';
-import { closest } from '../../track';
+import { closest } from '../../track/lib/geometry';
 
 const roadSurface = (track:Track,index:number):Surface =>
  track.gravel.includes(index) ? 'gravel' : 'tarmac';
